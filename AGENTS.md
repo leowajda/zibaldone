@@ -3,7 +3,6 @@
 ## Structure
 - `java/` contains the Java study modules and build tooling.
 - `scala/` contains the Scala study modules and build tooling.
-- `data/modules.yml` is the website catalog (Java and Scala only).
 
 ## Commands
 - Java build: `cd java && ./gradlew test`
