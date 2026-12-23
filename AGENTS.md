@@ -3,6 +3,7 @@
 ## Structure
 - `java/` contains the Java study modules and build tooling.
 - `scala/` contains the Scala study modules and build tooling.
+- `art/` contains the banner of the README. PNG renders go to `art/png/`, which Git ignores.
 
 ## Commands
 - Java build: `cd java && ./gradlew test`
