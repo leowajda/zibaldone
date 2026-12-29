@@ -13,7 +13,7 @@ export default defineConfig({
     },
     {
       provider: fontProviders.npm({ remote: false }),
-      name: "Iosevka",
+      name: "OpenMono",
       cssVariable: "--font-mono",
       weights: [400, 700],
       styles: ["normal"],

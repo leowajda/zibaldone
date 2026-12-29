@@ -42,7 +42,7 @@
           "oxlint-tsgolint",
           "typescript",
           "@fontsource-variable/inter",
-          "@fontsource/iosevka",
+          "@fontsource/openmono",
           "prettier",
           "prettier-plugin-astro",
           "stylelint-config-standard",

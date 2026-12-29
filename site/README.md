@@ -14,7 +14,8 @@ A push to `master` publishes the build to GitHub Pages. `AGENTS.md` describes th
 
 ## To do
 
-- [ ] Replace Iosevka with [OpenMono](https://fontsource.org/fonts/openmono) when [Bun](https://bun.com) can install `@fontsource/openmono` (from 2027-01-01). Iosevka has no subset: each weight is 1 MB. Each weight of OpenMono is 17 kB
+- [ ] Remove `minimumReleaseAgeExcludes` from `bunfig.toml` after 2027-01-04: `@fontsource/openmono` is then seven days old
+- [ ] Load only the Latin files of [OpenMono](https://fontsource.org/fonts/openmono): the files of the other alphabets include the space, so the browser gets one of them too
 - [ ] Remove the exceptions of `bun audit` from `.github/workflows/checks.yml` when svgo and htmlparser2 accept css-what 8.1.0 and domutils 4.1.0
 - [ ] Add the C notes when `c/beej` is on `master`: the language, its grammar and the links of `#include`
 - [ ] Give a link to a name from an import of a full package or of a group
