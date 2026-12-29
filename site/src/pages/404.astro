@@ -1,0 +1,25 @@
+---
+import { base } from "astro:config/client"
+
+import Layout from "../layouts/Layout.astro"
+
+const title = "Page not found"
+---
+
+<Layout title={title}>
+  <h1>{title}</h1>
+  <p>
+    <a href={base}>Go to the first page</a>
+  </p>
+</Layout>
+
+<style>
+  p {
+    margin-block-start: 0.625rem;
+    color: var(--muted);
+  }
+
+  a:hover {
+    color: var(--text);
+  }
+</style>

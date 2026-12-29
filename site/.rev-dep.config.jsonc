@@ -35,7 +35,17 @@
         // A package that a script runs is in use.
         "pkgJsonFieldsWithBinaries": ["scripts"],
         // Oxlint starts oxlint-plugin-eslint and oxlint-tsgolint, and "bun check" starts typescript. No file names them.
-        "excludeModules": ["oxlint-plugin-eslint", "oxlint-tsgolint", "typescript"]
+        // Astro finds the fonts by their name, and "bun fmt" starts Prettier with its plugin. Only a configuration
+        // file names them.
+        "excludeModules": [
+          "oxlint-plugin-eslint",
+          "oxlint-tsgolint",
+          "typescript",
+          "@fontsource-variable/inter",
+          "@fontsource/iosevka",
+          "prettier",
+          "prettier-plugin-astro"
+        ]
       },
       // Astro makes the "astro:" modules when it builds. No package has their name.
       "missingNodeModulesDetection": { "excludeModules": ["astro:*"] },

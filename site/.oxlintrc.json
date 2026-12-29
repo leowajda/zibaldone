@@ -318,6 +318,15 @@
       // Astro reads the default export of its configuration file.
       "files": ["astro.config.ts"],
       "rules": { "import/no-default-export": "off" }
+    },
+    {
+      "files": ["**/*.astro"],
+      "rules": {
+        // Astro loads a style sheet through an import with no name.
+        "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+        // An inline script of a page is a script: it has no import and no export.
+        "import/unambiguous": "off"
+      }
     }
   ]
 }

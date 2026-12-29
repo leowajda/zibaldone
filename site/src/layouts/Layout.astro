@@ -1,0 +1,164 @@
+---
+import { Font } from "astro:assets"
+import { base } from "astro:config/client"
+
+import { books, description, title as site } from "../site.ts"
+
+import "../styles/tokens.css"
+import "../styles/base.css"
+import "../styles/pagefind.css"
+import "../styles/shiki.css"
+
+interface Props {
+  title?: string
+}
+
+const { title } = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="darkreader-lock" />
+    <title>{title ? `${title} · ${site}` : site}</title>
+    <base target="_self" />
+    <link rel="icon" href={`${base}favicon.svg`} />
+    <link rel="stylesheet" href={`${base}pagefind/pagefind-component-ui.css`} />
+    <script is:inline type="module" src={`${base}pagefind/pagefind-component-ui.js`}></script>
+    <script is:inline>
+      document.documentElement.toggleAttribute("data-frame", globalThis.self !== globalThis.top)
+      document.querySelector("base")?.setAttribute("target", globalThis.self === globalThis.top ? "_self" : "_blank")
+    </script>
+    <Font cssVariable="--font-sans" />
+    <Font cssVariable="--font-mono" />
+  </head>
+  <body>
+    <header>
+      <a class="home" href={base}>
+        {site}
+      </a>
+      <nav class="books" aria-label="Books">
+        {books.map((book) => (
+          <a href={book.url} aria-current={Astro.url.pathname.startsWith(book.url) ? "true" : undefined}>
+            {book.title}
+          </a>
+        ))}
+      </nav>
+      <pagefind-config bundle-path={`${base}pagefind/`} base-url={base}></pagefind-config>
+      <pagefind-modal-trigger compact></pagefind-modal-trigger>
+    </header>
+    {Astro.slots.has("chapters") && (
+      <nav class="chapters" aria-label="Chapters">
+        <slot name="chapters" />
+      </nav>
+    )}
+    <main>
+      <slot />
+    </main>
+    <pagefind-modal></pagefind-modal>
+  </body>
+</html>
+
+<style>
+  body {
+    display: grid;
+    grid-template-columns: 16.5rem minmax(0, 1fr);
+    max-width: 80rem;
+    margin-inline: auto;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 0.25rem;
+    align-items: center;
+    height: var(--bar);
+    padding-inline: 1.25rem;
+    background: var(--deep);
+  }
+
+  .home {
+    margin-inline-end: 1.25rem;
+    font-weight: 600;
+  }
+
+  .books {
+    display: flex;
+    gap: 0.125rem;
+    margin-inline-end: auto;
+    overflow-x: auto;
+    font-size: var(--step-1);
+    scrollbar-width: none;
+  }
+
+  .books a {
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-s);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .books a:hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+
+  .books [aria-current] {
+    background: var(--pressed);
+    color: var(--text);
+    font-weight: 530;
+  }
+
+  .chapters {
+    position: sticky;
+    top: var(--bar);
+    height: calc(100dvh - var(--bar));
+    padding: 2.25rem 0.75rem 3rem;
+    overflow-y: auto;
+    scrollbar-color: var(--line-strong) transparent;
+    scrollbar-width: thin;
+  }
+
+  main {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 2.25rem 1.25rem 6rem;
+  }
+
+  .chapters + main {
+    grid-column: 2;
+    padding-inline: var(--edge);
+  }
+
+  @media (width < 60rem) {
+    header {
+      padding-inline: 0.75rem;
+      border-block-end: 1px solid var(--line);
+    }
+
+    .chapters {
+      display: none;
+    }
+
+    .chapters + main {
+      grid-column: 1 / -1;
+    }
+  }
+
+  :global([data-frame]) header,
+  :global([data-frame]) .chapters {
+    display: none;
+  }
+
+  :global([data-frame]) main {
+    grid-column: 1 / -1;
+    padding: 1rem;
+  }
+</style>

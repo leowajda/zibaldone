@@ -1,0 +1,99 @@
+---
+import type { Book } from "../site.ts"
+
+interface Props {
+  book: Book
+}
+
+const { book } = Astro.props
+const here = Astro.url.pathname
+---
+
+<ol>
+  {book.chapters.map((chapter) => (
+    <li>
+      {chapter.pages.length === 0 ? (
+        <p>
+          <span>{chapter.number}</span>
+          {chapter.title}
+        </p>
+      ) : (
+        <details open={here === book.url || chapter.pages.some((page) => page.url === here)}>
+          <summary>
+            <span>{chapter.number}</span>
+            {chapter.title}
+          </summary>
+          <ol>
+            {chapter.pages.map((page) => (
+              <li>
+                <a href={page.url} aria-current={page.url === here ? "page" : undefined}>
+                  {page.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+    </li>
+  ))}
+</ol>
+
+<style>
+  ol {
+    font-size: var(--step-1);
+    line-height: 1.25rem;
+  }
+
+  ol ol {
+    margin: 0.125rem 0 0.5rem 1.875rem;
+  }
+
+  li {
+    break-inside: avoid;
+  }
+
+  p,
+  summary,
+  a {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.3125rem 0.5rem;
+    border-radius: var(--radius-s);
+  }
+
+  p {
+    color: var(--faint);
+  }
+
+  summary,
+  a {
+    color: var(--muted);
+  }
+
+  summary {
+    cursor: pointer;
+  }
+
+  summary:hover,
+  a:hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+
+  [open] > summary {
+    color: var(--text);
+  }
+
+  [aria-current] {
+    background: var(--pressed);
+    color: var(--text);
+    font-weight: 530;
+  }
+
+  span {
+    flex: none;
+    width: 1.125rem;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
