@@ -32,8 +32,15 @@ const outline = (code: string, link: Parameters<typeof blocks>[1] = none): Reado
 const rows = (listing: ReadonlyArray<Block>): ReadonlyArray<Row> =>
   Arr.flatMap(listing, Block.match({ Prose: (): ReadonlyArray<Row> => [], Card: (card) => card.rows }))
 
-const spans = (listing: ReadonlyArray<Block>): ReadonlyArray<Span> =>
-  Arr.flatMap(rows(listing), Row.match({ Line: (line) => line.spans, Remark: (): ReadonlyArray<Span> => [] }))
+const parts = Row.match({ Line: (line) => line.spans, Remark: (): ReadonlyArray<Span> => [] })
+
+const spans = (listing: ReadonlyArray<Block>): ReadonlyArray<Span> => Arr.flatMap(rows(listing), parts)
+
+const isMerged = (line: ReadonlyArray<Span>): boolean =>
+  Arr.every(
+    Arr.zip(line, Arr.drop(line, 1)),
+    ([first, second]) => !(first._tag === "Code" && second._tag === "Code" && first.color === second.color)
+  )
 
 const squeezed = (texts: ReadonlyArray<string>): string => Str.replaceAll(/\s/gu, "")(Arr.join(texts, ""))
 
@@ -84,6 +91,15 @@ it.effect("the code of the lines is the code of the cards", () =>
       const shown = Arr.filter(spans(blocks(input, none)), Span.isAnyOf(["Code", "Link"]))
       return squeezed(Arr.map(code, (token) => token.text)) === squeezed(Arr.map(shown, (part) => part.text))
     })
+    expect(Arbitrary.formatCheckFailure(result)).toBeUndefined()
+  })
+)
+
+it.effect("code of one color with no link between is one span", () =>
+  Effect.gen(function* () {
+    const result = yield* Arbitrary.checkEffect(Arbitrary.schema(Lines), (input) =>
+      Arr.every(rows(blocks(input, none)), (item) => isMerged(parts(item)))
+    )
     expect(Arbitrary.formatCheckFailure(result)).toBeUndefined()
   })
 )

@@ -48,9 +48,9 @@ const runs = <A>(
 ): ReadonlyArray<Arr.NonEmptyReadonlyArray<A>> =>
   Arr.match(items, { onEmpty: () => [], onNonEmpty: Arr.groupWith(isSame) })
 
-const text = (line: Tokens): string =>
+const text = (parts: ReadonlyArray<{ readonly text: string }>): string =>
   Arr.join(
-    Arr.map(line, (token) => token.text),
+    Arr.map(parts, (part) => part.text),
     ""
   )
 
@@ -79,12 +79,20 @@ const code =
       onSome: (href) => ({ _tag: "Link", text: token.text, color: token.color, href })
     })
 
+const merged = (spans: ReadonlyArray<Span>): ReadonlyArray<Span> =>
+  Arr.map(
+    runs(spans, (first, second) => first._tag === "Code" && second._tag === "Code" && first.color === second.color),
+    (run) => ({ ...Arr.headNonEmpty(run), text: text(run) })
+  )
+
 const spans =
   (link: Resolve) =>
   (line: Tokens): ReadonlyArray<Span> =>
-    Arr.flatMap(
-      runs(line, (first, second) => isNote(first) === isNote(second)),
-      (run) => (isNote(Arr.headNonEmpty(run)) ? chip(run) : Arr.map(run, code(link)))
+    merged(
+      Arr.flatMap(
+        runs(line, (first, second) => isNote(first) === isNote(second)),
+        (run) => (isNote(Arr.headNonEmpty(run)) ? chip(run) : Arr.map(run, code(link)))
+      )
     )
 
 const row =
