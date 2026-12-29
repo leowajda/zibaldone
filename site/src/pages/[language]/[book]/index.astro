@@ -1,0 +1,52 @@
+---
+/** A book: all its chapters. A chapter without notes has no link. */
+import type { InferGetStaticPropsType } from "astro"
+import Layout from "../../../layouts/Layout.astro"
+import { count, library } from "../../../library"
+
+export const getStaticPaths = async () =>
+  (await library()).map(book => {
+    const [language, name] = book.id.split("/")
+    return { params: { language, book: name }, props: { book } }
+  })
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+const { id, title, language, chapters, pages, notes } = Astro.props.book
+const base = import.meta.env.BASE_URL
+const written = chapters.filter(({ pages }) => pages.length).length
+---
+
+<Layout title={title} book={id}>
+  <header class="page">
+    <p class="crumbs"><span>{language}</span></p>
+    <h1>{title}</h1>
+    <p class="facts">
+      <span>{written < chapters.length && `${written} of `}{count(chapters.length, "chapter")}</span>
+      <span>{count(pages.length, "page")}</span>
+      <span>{count(notes, "note")}</span>
+    </p>
+  </header>
+  <nav class="panel" aria-label="Chapters">
+    <ol>
+      {
+        chapters.map(({ number, title, pages, notes }) => {
+          const Row = pages.length ? "a" : "div"
+          return (
+            <li>
+              <Row class="row" href={pages.length ? `${base}${pages[0].id}/` : undefined}>
+                <span class="number">{number}</span>
+                <span>{title}</span>
+                {notes > 0 && <small>{count(notes, "note")}</small>}
+              </Row>
+              {pages.length > 1 && (
+                <ol>
+                  {pages.map(({ id, data }) => <li><a class="row" href={`${base}${id}/`}><span>{data.title}</span>{data.notes > 0 && <small>{count(data.notes, "note")}</small>}</a></li>)}
+                </ol>
+              )}
+            </li>
+          )
+        })
+      }
+    </ol>
+  </nav>
+</Layout>

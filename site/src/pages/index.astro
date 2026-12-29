@@ -1,0 +1,41 @@
+---
+/** The first page: the picture of the README, and each book with its chapters. */
+import { Image } from "astro:assets"
+import banner from "../../../.github/assets/tsukikage.svg"
+import Layout from "../layouts/Layout.astro"
+import { count, library } from "../library"
+
+const base = import.meta.env.BASE_URL
+const books = await library()
+const pages = books.flatMap(book => book.pages)
+const notes = books.reduce((sum, book) => sum + book.notes, 0)
+---
+
+<Layout>
+  <header class="page cover">
+    <div>
+      <h1>Zibaldone</h1>
+      <p>
+        A zibaldone (plural zibaldoni) is an Italian vernacular commonplace book or notebook containing a wide variety of vernacular texts, copied into a small or
+        medium-format paper codex by citizens in late-medieval and Renaissance Italian city-states.
+      </p>
+      <p class="facts"><span>{count(books.length, "book")}</span><span>{count(pages.length, "page")}</span><span>{count(notes, "note")}</span></p>
+    </div>
+    <Image src={banner} alt="The Japanese word for a book of various notes, on a pattern of flowers" priority />
+  </header>
+  {
+    books.map(({ id, title, language, chapters, pages, notes }) => (
+      <section class="panel book">
+        <header>
+          <h2><a href={`${base}${id}/`}>{title}</a></h2>
+          <small>{language} · {count(pages.length, "page")} · {count(notes, "note")}</small>
+        </header>
+        <ol>
+          {chapters.filter(({ pages }) => pages.length).map(({ number, title, pages }) => (
+            <li><a class="row" href={`${base}${pages[0].id}/`}><span class="number">{number}</span><span>{title}</span></a></li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</Layout>

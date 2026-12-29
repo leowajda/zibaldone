@@ -32,4 +32,5 @@ project/plugins/project/
 spring-shell.log
 
 node_modules/
+.astro/
 *.zip

@@ -1,0 +1,96 @@
+---
+/** The frame of each page: the books at the top, and the chapters of the current book at the side. */
+import { Font } from "astro:assets"
+import { library } from "../library"
+import "../styles/global.css"
+
+interface Props {
+  /** The first page has no title of its own. */
+  title?: string
+  /** The book and the page that the reader is on */
+  book?: string
+  page?: string
+}
+const { title, book: current, page } = Astro.props
+const base = import.meta.env.BASE_URL
+const books = await library()
+const book = books.find(({ id }) => id === current)
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title ? `${title} · Zibaldone` : "Zibaldone"}</title>
+    <meta name="description" content="Study notes, written as comments in source files" />
+    <!-- The site has its own dark colors. Without this, the extension Dark Reader changes them. -->
+    <meta name="darkreader-lock" />
+    <link rel="icon" href={`${base}favicon.svg`} />
+    <Font cssVariable="--font-sans" />
+    <Font cssVariable="--font-mono" />
+    <!-- In a frame, for example in RemNote, a page shows only its content, and a link opens a new window. -->
+    <script is:inline>
+      if (self !== top) {
+        document.documentElement.dataset.frame = ""
+        document.head.insertAdjacentHTML("beforeend", '<base target="_blank">')
+      }
+    </script>
+    <!-- Pagefind makes the search when it reads the finished site. `astro dev` has no search. -->
+    {import.meta.env.PROD && <link rel="stylesheet" href={`${base}pagefind/pagefind-component-ui.css`} />}
+    {import.meta.env.PROD && <script is:inline type="module" src={`${base}pagefind/pagefind-component-ui.js`} />}
+  </head>
+  <body>
+    <header class="top">
+      {
+        book && (
+          <button class="menu" popovertarget="nav" aria-label="Chapters">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5h11M2.5 11h11" /></svg>
+          </button>
+        )
+      }
+      <a class="home" href={base}>Zibaldone</a>
+      <nav class="tabs" aria-label="Books">
+        {books.map(({ id, title, short }) => <a href={`${base}${id}/`} title={title} aria-current={id === current ? "true" : undefined}>{short}</a>)}
+      </nav>
+      <pagefind-config bundle-path={`${base}pagefind/`} base-url={base}></pagefind-config>
+      <pagefind-modal-trigger shortcut="/" placeholder="Search"></pagefind-modal-trigger>
+    </header>
+    {
+      book && (
+        <nav id="nav" popover aria-label={book.title}>
+          <a class="group" href={`${base}${book.id}/`}>{book.title}</a>
+          <ol>
+            {book.chapters.filter(({ pages }) => pages.length).map(({ number, title, pages }) => {
+              const isOpen = pages.some(({ id }) => id === page)
+              return (
+                <li>
+                  <a class="row" href={`${base}${pages[0].id}/`} aria-current={isOpen ? (pages.length > 1 ? "true" : "page") : undefined}>
+                    <span class="number">{number}</span>
+                    <span>{title}</span>
+                  </a>
+                  {isOpen && pages.length > 1 && (
+                    <ol>
+                      {pages.map(({ id, data }) => <li><a class="row" href={`${base}${id}/`} aria-current={id === page ? "page" : undefined}>{data.title}</a></li>)}
+                    </ol>
+                  )}
+                </li>
+              )
+            })}
+          </ol>
+        </nav>
+      )
+    }
+    <main data-pagefind-body>
+      <slot />
+    </main>
+    <pagefind-modal></pagefind-modal>
+    <!-- The book and the page of the reader must be in view, also in a long list or on a small screen. -->
+    <script>
+      const show = () => document.querySelectorAll(".tabs [aria-current], #nav [aria-current=page]").forEach(row => row.scrollIntoView({ block: "nearest", inline: "nearest" }))
+      document.fonts.ready.then(show)
+      document.getElementById("nav")?.addEventListener("toggle", show)
+    </script>
+  </body>
+</html>

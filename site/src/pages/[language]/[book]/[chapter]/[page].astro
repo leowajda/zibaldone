@@ -1,0 +1,39 @@
+---
+/** A page of notes: one source file, or the files of one folder. */
+import type { InferGetStaticPropsType } from "astro"
+import { render } from "astro:content"
+import Layout from "../../../../layouts/Layout.astro"
+import { count, library } from "../../../../library"
+
+export const getStaticPaths = async () =>
+  (await library()).flatMap(book =>
+    book.chapters.flatMap(chapter =>
+      chapter.pages.map(entry => {
+        const [language, name, folder, page] = entry.id.split("/")
+        const at = book.pages.indexOf(entry)
+        return { params: { language, book: name, chapter: folder, page }, props: { book, chapter, entry, previous: book.pages[at - 1], next: book.pages[at + 1] } }
+      }),
+    ),
+  )
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+const { book, chapter, entry, previous, next } = Astro.props
+const { title, notes } = entry.data
+const base = import.meta.env.BASE_URL
+// The name of each file is a heading of the page.
+const { Content, headings: files } = await render(entry)
+---
+
+<Layout title={title} book={book.id} page={entry.id}>
+  <header class="page">
+    <p class="crumbs" data-pagefind-ignore><a href={`${base}${book.id}/`}>{book.title}</a><span><span class="number">{chapter.number}</span> {chapter.title}</span></p>
+    <h1 data-pagefind-meta={`title:${title} · ${book.short}, ${chapter.title}`}>{title}</h1>
+    <p class="facts" data-pagefind-ignore><span>{count(files.length, "file")}</span><span>{count(notes, "note")}</span></p>
+    {files.length > 1 && <nav class="files" aria-label="Files" data-pagefind-ignore>{files.map(({ slug, text }) => <a href={`#${slug}`} target="_self">{text}</a>)}</nav>}
+  </header>
+  <Content />
+  <nav class="pages" aria-label="Previous and next page" data-pagefind-ignore>
+    {previous && <a rel="prev" href={`${base}${previous.id}/`}><small>Previous</small>{previous.data.title}</a>}
+    {next && <a rel="next" href={`${base}${next.id}/`}><small>Next</small>{next.data.title}</a>}
+  </nav>
+</Layout>
