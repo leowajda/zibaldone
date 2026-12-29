@@ -1,0 +1,61 @@
+{
+  "java/cracking-the-coding-interview": {
+    "title": "Cracking the Coding Interview",
+    "chapters": {
+      "ch_01": "Arrays and Strings",
+      "ch_02": "Linked Lists",
+      "ch_03": "Stacks and Queues",
+      "ch_04": "Trees and Graphs",
+      "ch_05": "Bit Manipulation",
+      "ch_06": "Math and Logic Puzzles",
+      "ch_07": "Object-Oriented Design",
+      "ch_08": "Recursion and Dynamic Programming",
+      "ch_09": "System Design and Scalability",
+      "ch_10": "Sorting and Searching",
+      "ch_11": "Testing",
+      "ch_12": "C and C++",
+      "ch_13": "Java",
+      "ch_14": "Databases",
+      "ch_15": "Threads and Locks",
+      "ch_16": "Moderate",
+      "ch_17": "Hard"
+    }
+  },
+  "java/spring-boot": {
+    "title": "Spring Boot",
+    "chapters": {
+      "ch_01": "Introduction",
+      "ch_02": "Containers for Spring-Managed Beans",
+      "ch_03": "Selected Modules of the Spring Framework",
+      "ch_04": "Selected Proxies",
+      "ch_05": "Connecting to Relational Databases",
+      "ch_06": "Jakarta Persistence with Spring",
+      "ch_07": "Spring Data JPA",
+      "ch_08": "Spring Data for NoSQL Databases",
+      "ch_09": "Spring Web",
+      "ch_10": "Logging and Monitoring",
+      "ch_11": "Build and Deployment",
+      "tutego": "Application Test"
+    }
+  },
+  "scala/cats": {
+    "title": "Cats",
+    "chapters": {
+      "ch_01": "Abstract Math for Fun and Profit",
+      "ch_02": "Data Manipulation",
+      "ch_03": "Type Classes We Can't Live Without",
+      "ch_04": "Bonus: Some Alien Bits",
+      "hierarchy": "The Type Class Hierarchy"
+    }
+  },
+  "scala/cats-effect": {
+    "title": "Cats Effect",
+    "chapters": {
+      "ch_01": "Effects and IO",
+      "ch_02": "Cats Effect Concurrency",
+      "ch_03": "Cats Effect Concurrent Coordination",
+      "hierarchy": "The Type Class Hierarchy",
+      "utils": "Utilities"
+    }
+  }
+}

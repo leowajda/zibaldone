@@ -1,0 +1,121 @@
+import { Array as Arr, identity, Option, pipe, Schema, String as Str } from "effect"
+
+import type { Token } from "./Syntax.ts"
+
+export const Span = Schema.TaggedUnion({
+  Code: { text: Schema.String, color: Schema.String },
+  Link: { text: Schema.String, color: Schema.String, href: Schema.String },
+  Chip: { text: Schema.String }
+})
+export type Span = typeof Span.Type
+
+export const Row = Schema.TaggedUnion({
+  Line: { indent: Schema.Int, spans: Schema.Array(Span) },
+  Remark: { indent: Schema.Int, text: Schema.String }
+})
+export type Row = typeof Row.Type
+
+export const Block = Schema.TaggedUnion({
+  Prose: { text: Schema.String },
+  Card: { rows: Schema.Array(Row) }
+})
+export type Block = typeof Block.Type
+
+type Tokens = ReadonlyArray<Token>
+type Resolve = (name: string) => Option.Option<string>
+
+const gutter = /^\*+ ?/u
+
+const isBlank = (text: string): boolean => Str.isEmpty(Str.trim(text))
+
+const isNote = (token: Token): boolean => token.role !== "code" && token.role !== "string"
+
+const isRemark = (line: Tokens): boolean =>
+  Arr.some(line, isNote) && Arr.every(line, (token) => isNote(token) || isBlank(token.text))
+
+const hasText = Row.match({ Line: () => true, Remark: ({ text }) => Str.isNonEmpty(text) })
+
+const isBlankLine = Row.match({
+  Line: ({ spans }) => Arr.every(spans, (span) => isBlank(span.text)),
+  Remark: () => false
+})
+
+const isProse = Row.match({ Line: () => false, Remark: ({ indent }) => indent === 0 })
+
+const runs = <A>(
+  items: ReadonlyArray<A>,
+  isSame: (first: A, second: A) => boolean
+): ReadonlyArray<Arr.NonEmptyReadonlyArray<A>> =>
+  Arr.match(items, { onEmpty: () => [], onNonEmpty: Arr.groupWith(isSame) })
+
+const text = (line: Tokens): string =>
+  Arr.join(
+    Arr.map(line, (token) => token.text),
+    ""
+  )
+
+const indent = (line: Tokens): number => text(line).length - Str.trimStart(text(line)).length
+
+const note = (line: Tokens): string =>
+  pipe(
+    Arr.filter(line, (token) => token.role !== "marker"),
+    text,
+    Str.trim,
+    Arr.some(line, (token) => token.role === "block") ? Str.replace(gutter, "") : identity
+  )
+
+const chip = (line: Tokens): ReadonlyArray<Span> =>
+  pipe(
+    Option.liftPredicate(note(line), Str.isNonEmpty),
+    Option.map((words): Span => ({ _tag: "Chip", text: words })),
+    Arr.fromOption
+  )
+
+const code =
+  (link: Resolve) =>
+  (token: Token): Span =>
+    Option.match(token.role === "code" ? link(token.text) : Option.none(), {
+      onNone: () => ({ _tag: "Code", text: token.text, color: token.color }),
+      onSome: (href) => ({ _tag: "Link", text: token.text, color: token.color, href })
+    })
+
+const spans =
+  (link: Resolve) =>
+  (line: Tokens): ReadonlyArray<Span> =>
+    Arr.flatMap(
+      runs(line, (first, second) => isNote(first) === isNote(second)),
+      (run) => (isNote(Arr.headNonEmpty(run)) ? chip(run) : Arr.map(run, code(link)))
+    )
+
+const row =
+  (link: Resolve) =>
+  (lines: Arr.NonEmptyReadonlyArray<Tokens>): Row => {
+    const first = Arr.headNonEmpty(lines)
+    return isRemark(first)
+      ? { _tag: "Remark", indent: indent(first), text: Str.trim(Arr.join(Arr.map(lines, note), "\n")) }
+      : { _tag: "Line", indent: indent(first), spans: spans(link)(first) }
+  }
+
+const card = (rows: ReadonlyArray<Row>): ReadonlyArray<Block> =>
+  pipe(
+    rows,
+    Arr.dropWhile(isBlankLine),
+    Arr.reverse,
+    Arr.dropWhile(isBlankLine),
+    Arr.reverse,
+    Arr.match({ onEmpty: () => [], onNonEmpty: (kept): ReadonlyArray<Block> => [{ _tag: "Card", rows: kept }] })
+  )
+
+const block = (rows: Arr.NonEmptyReadonlyArray<Row>): ReadonlyArray<Block> =>
+  isProse(Arr.headNonEmpty(rows))
+    ? Arr.map(Arr.filter(rows, Row.isAnyOf(["Remark"])), (remark): Block => ({ _tag: "Prose", text: remark.text }))
+    : card(rows)
+
+export const blocks = (lines: ReadonlyArray<Tokens>, link: Resolve): ReadonlyArray<Block> =>
+  pipe(
+    runs(lines, (first, second) => isRemark(first) && isRemark(second)),
+    Arr.map(row(link)),
+    Arr.filter(hasText),
+    (rows) => runs(rows, (first, second) => isProse(first) === isProse(second)),
+    Arr.flatMap(block)
+  )

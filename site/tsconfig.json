@@ -2,12 +2,13 @@
   "$schema": "./node_modules/@effect/tsgo/schema.json",
   "compilerOptions": {
     // Bun runs the newest JavaScript, and each file is a module. The types of
-    // Bun give the platform types that the types of Effect name.
+    // Bun give the platform types that the types of Effect name. The types of
+    // Astro give its "astro:" modules and import.meta.glob.
     "lib": ["ESNext"],
     "target": "ESNext",
     "module": "Preserve",
     "moduleDetection": "force",
-    "types": ["bun"],
+    "types": ["bun", "astro/client"],
 
     // Bun finds each import and runs the file. The compiler only checks: it writes no file.
     "moduleResolution": "bundler",
