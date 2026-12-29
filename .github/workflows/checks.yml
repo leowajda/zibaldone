@@ -31,15 +31,9 @@ jobs:
       # The corrections are in css-what 8.1.0 and domutils 4.1.0, which these packages do not accept yet.
       - run: >-
           bun audit
-          --ignore=GHSA-4x64-245j-54h4
-          --ignore=GHSA-2xp8-p559-r942
-          --ignore=GHSA-9j36-46c5-8qff
-          --ignore=GHSA-42h4-gpjh-8xhf
-          --ignore=GHSA-qx47-vpjg-465w
-          --ignore=GHSA-f3vc-4w2g-4762
-          --ignore=GHSA-5pwf-qwq7-cwxj
-          --ignore=GHSA-pvqx-4ghw-x6gp
-          --ignore=GHSA-67qx-9g9r-35qr
+          --ignore=GHSA-4x64-245j-54h4 --ignore=GHSA-2xp8-p559-r942 --ignore=GHSA-9j36-46c5-8qff
+          --ignore=GHSA-42h4-gpjh-8xhf --ignore=GHSA-qx47-vpjg-465w --ignore=GHSA-f3vc-4w2g-4762
+          --ignore=GHSA-5pwf-qwq7-cwxj --ignore=GHSA-pvqx-4ghw-x6gp --ignore=GHSA-67qx-9g9r-35qr
       - run: bun check
       - run: bun run build
       - if: github.ref == 'refs/heads/master'
