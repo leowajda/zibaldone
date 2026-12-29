@@ -12,9 +12,9 @@ const Name = Schema.String.pipe(Schema.check(Schema.isPattern(/^[A-Za-z][A-Za-z\
 
 const Place = Schema.Struct({
   language: Language,
-  book: Name,
-  chapter: Schema.Int.pipe(Schema.check(Schema.isBetween({ minimum: 0, maximum: 99 }))),
-  page: Name,
+  book: Schema.Literals(["first", "second"]),
+  chapter: Schema.Int.pipe(Schema.check(Schema.isBetween({ minimum: 1, maximum: 3 }))),
+  page: Schema.Literals(["tree", "linkedList"]),
   file: Name
 })
 
@@ -28,7 +28,7 @@ const settings = {
 }
 
 const path = ({ book, chapter, file, language, page }: typeof Place.Type): string =>
-  `${language}/${book}/src/ch_${chapter}/${page}/${file}.${language}`
+  `${language}/${book}/src/ch_0${chapter}/${page}/${file}.${language}`
 
 const pages = (books: ReadonlyArray<Book>): ReadonlyArray<Book["chapters"][number]["pages"][number]> =>
   Arr.flatMap(books, (book) => Arr.flatMap(book.chapters, (chapter) => chapter.pages))

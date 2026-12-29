@@ -87,9 +87,11 @@ const book =
       Record.get(repository.titles, `${language}/${folder}`),
       (): Titles => ({ title: folder, chapters: {} })
     )
-    const folders = Arr.union(
-      Record.keys(chapters),
-      Arr.map(files, (file) => file.chapter)
+    const folders = Arr.dedupe(
+      Arr.appendAll(
+        Record.keys(chapters),
+        Arr.map(files, (file) => file.chapter)
+      )
     )
     return {
       params: { language, book: folder },
