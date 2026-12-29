@@ -1,0 +1,12 @@
+---
+import { base } from "astro:config/client"
+
+import Layout from "../layouts/Layout.astro"
+
+const title = "Page not found"
+---
+
+<Layout title={title}>
+  <h1>{title}</h1>
+  <a href={base}>Go to the first page</a>
+</Layout>

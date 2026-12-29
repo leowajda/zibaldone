@@ -1,0 +1,125 @@
+---
+import Chapters from "../../../../components/Chapters.astro"
+import Listing from "../../../../components/Listing.astro"
+import Layout from "../../../../layouts/Layout.astro"
+import type { Book, Page } from "../../../../site.ts"
+import { books } from "../../../../site.ts"
+
+interface Props {
+  book: Book
+  chapter: Book["chapters"][number]
+  page: Page
+}
+
+export const getStaticPaths = (): Array<{ params: Page["params"]; props: Props }> =>
+  books.flatMap((book) =>
+    book.chapters.flatMap((chapter) =>
+      chapter.pages.map((page) => ({ params: page.params, props: { book, chapter, page } }))
+    )
+  )
+
+const { book, chapter, page } = Astro.props
+---
+
+<Layout title={page.title}>
+  <Chapters slot="chapters" book={book} />
+  <article data-pagefind-body>
+    <header>
+      <p data-pagefind-ignore>
+        <a href={book.url}>{book.title}</a>
+        <span>
+          {chapter.number} {chapter.title}
+        </span>
+      </p>
+      <h1 data-pagefind-meta={`title:${page.title} · ${book.title}`}>{page.title}</h1>
+      {page.files.length > 1 && (
+        <nav aria-label="Files" data-pagefind-ignore>
+          {page.files.map((file) => (
+            <a href={`#${file.name}`} target="_self">
+              {file.name}
+            </a>
+          ))}
+        </nav>
+      )}
+    </header>
+    {page.files.map((file) => (
+      <section>
+        <h2 id={file.name}>
+          <a href={file.source}>{file.name}</a>
+        </h2>
+        <Listing file={file} />
+      </section>
+    ))}
+  </article>
+</Layout>
+
+<style>
+  header {
+    margin-block-end: 1.75rem;
+  }
+
+  header p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-end: 0.5rem;
+    color: var(--muted);
+    font-size: var(--step-1);
+  }
+
+  header span::before {
+    margin-inline-end: 0.5rem;
+    color: var(--faint);
+    content: "/";
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-block-start: 1rem;
+    font: 0.75rem / 1.25rem var(--mono);
+  }
+
+  nav a {
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--radius-s);
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+
+  section {
+    display: grid;
+    gap: 1rem;
+  }
+
+  section + section {
+    margin-block-start: 2.5rem;
+  }
+
+  h2 {
+    position: sticky;
+    top: var(--bar);
+    padding-block: 0.5rem;
+    background: var(--deep);
+    font: 700 var(--step-2) / 1.5rem var(--mono);
+  }
+
+  h2 a::after {
+    color: var(--faint);
+    content: " ↗";
+    font-weight: 400;
+  }
+
+  header a:hover {
+    color: var(--text);
+  }
+
+  nav a:hover {
+    background: var(--hover);
+  }
+
+  h2 a:hover {
+    color: var(--accent);
+  }
+</style>

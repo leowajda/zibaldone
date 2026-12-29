@@ -1,0 +1,81 @@
+{
+  "$schema": "https://github.com/jayu/rev-dep/blob/master/config-schema/2.2.schema.json?raw=true",
+  "configVersion": "2.2",
+  // A check that finds no file is an error.
+  "failOnEmptyWorkspace": true,
+  "workspaces": [
+    {
+      "path": ".",
+      "prodEntryPoints": ["astro.config.ts", "src/site.ts"],
+      "devEntryPoints": ["test/**/*.test.ts"],
+
+      // ────────────────────────────────────────────────────────────────────────
+      // DEAD CODE
+      // ────────────────────────────────────────────────────────────────────────
+
+      // Each file has a path from an entry point.
+      "orphanFilesDetection": [
+        { "enabled": true },
+        // A file in src that only the tests import is dead code too.
+        { "graphExclude": ["test/**"] },
+        // A file in src that no test loads is an error: the coverage does not count it. A type import loads no file.
+        { "graphExclude": ["astro.config.ts", "src/site.ts"], "ignoreTypeImports": true }
+      ],
+      // Astro reads the default export of its configuration file, and the Astro files import src/site.ts: rev-dep does
+      // not read them. Each other export that no file uses is dead code.
+      "unusedExportsDetection": { "validEntryPoints": ["astro.config.ts", "src/site.ts"] },
+      // The same code in two places is one function.
+      "duplicatedCodeDetection": true,
+
+      // ────────────────────────────────────────────────────────────────────────
+      // PACKAGES
+      // ────────────────────────────────────────────────────────────────────────
+
+      "unusedNodeModulesDetection": {
+        // A package that a script runs is in use.
+        "pkgJsonFieldsWithBinaries": ["scripts"],
+        // Oxlint starts oxlint-plugin-eslint and oxlint-tsgolint, and "bun check" starts typescript. No file names them.
+        // Astro finds the fonts by their name, "bun fmt" starts Prettier with its plugin, and Stylelint loads its
+        // configuration and its HTML syntax. Only a configuration file names them.
+        "excludeModules": [
+          "oxlint-plugin-eslint",
+          "oxlint-tsgolint",
+          "typescript",
+          "@fontsource-variable/inter",
+          "@fontsource/openmono",
+          "prettier",
+          "prettier-plugin-astro",
+          "stylelint-config-standard",
+          "postcss-html"
+        ]
+      },
+      // Astro makes the "astro:" modules when it builds. No package has their name.
+      "missingNodeModulesDetection": { "excludeModules": ["astro:*"] },
+      // The program imports no package from devDependencies.
+      "devDepsUsageOnProdDetection": true,
+
+      // ────────────────────────────────────────────────────────────────────────
+      // ARCHITECTURE
+      // ────────────────────────────────────────────────────────────────────────
+
+      // A cycle of type imports is a cycle too.
+      "circularImportsDetection": true,
+      // An import with a computed path passes each check in this file, so it is an error. No file has the name of an
+      // "astro:" module.
+      "unresolvedImportsDetection": { "reportNonLiteralImports": true, "ignoreImports": ["astro:*"] },
+      "moduleBoundaries": [
+        { "name": "The program does not import the tests", "pattern": "src/**", "deny": ["test/**"] },
+        {
+          "name": "No file imports an entry point",
+          "pattern": "**",
+          "deny": ["astro.config.ts", "src/site.ts", "test/**/*.test.ts"]
+        }
+      ],
+      // The test tools stay out of the program.
+      "restrictedDirectImportersDetection": {
+        "modules": ["bun:test", "effect/testing*"],
+        "allowImporters": ["test/**"]
+      }
+    }
+  ]
+}

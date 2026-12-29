@@ -1,0 +1,120 @@
+---
+import type { Page } from "../site.ts"
+
+interface Props {
+  file: Page["files"][number]
+}
+
+const { file } = Astro.props
+const id = (line: number): string => `${file.name}-L${line}`
+---
+
+{file.blocks.map((block) =>
+  block._tag === "Prose" ? (
+    <p class="prose" id={id(block.line)}>
+      {block.text}
+    </p>
+  ) : (
+    <div class="card">
+      {block.rows.map((row) =>
+        row._tag === "Remark" ? (
+          <p class="remark" id={id(row.line)} style={`--indent: ${row.indent}`}>
+            <span>{row.text}</span>
+          </p>
+        ) : (
+          <code class="line" id={id(row.line)} style={`--indent: ${row.indent}`}>
+            {row.spans.map((span) =>
+              span._tag === "Chip" ? (
+                <span class="chip">{span.text}</span>
+              ) : span._tag === "Link" ? (
+                <a href={span.href} style={`color: ${span.color}`}>
+                  {span.text}
+                </a>
+              ) : (
+                <span style={`color: ${span.color}`}>{span.text}</span>
+              )
+            )}
+            {"\n"}
+          </code>
+        )
+      )}
+    </div>
+  )
+)}
+
+<style is:global>
+  .prose {
+    max-width: 42rem;
+    scroll-margin-top: 3rem;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+    white-space: pre-wrap;
+  }
+
+  .card {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-m);
+    background: var(--base);
+    border: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+
+  .line,
+  .remark {
+    --indent: 0;
+
+    scroll-margin-top: 3rem;
+  }
+
+  .line {
+    display: block;
+    padding-inline-start: calc((var(--indent) + 4) * 1ch);
+    text-indent: calc((var(--indent) + 4) * -1ch);
+    white-space: pre-wrap;
+    tab-size: 4;
+  }
+
+  .line a {
+    text-decoration: underline dotted var(--faint);
+    text-underline-offset: 3px;
+  }
+
+  .line a:hover {
+    text-decoration: underline solid currentcolor;
+  }
+
+  .remark {
+    margin-block: 0.625rem;
+    margin-inline-start: calc(min(var(--indent) * 1ch, 40%) - 0.625rem);
+  }
+
+  .remark span,
+  .chip {
+    border-radius: var(--radius-s);
+    background: var(--raised);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 430;
+  }
+
+  .remark span {
+    display: block;
+    width: fit-content;
+    max-width: min(40rem, 100%);
+    padding: 0.375rem 0.625rem;
+    font-size: 0.8438rem;
+    line-height: 1.3125rem;
+    white-space: pre-wrap;
+  }
+
+  .chip {
+    padding: 0.0625rem 0.5rem;
+    box-decoration-break: clone;
+  }
+
+  .prose:target,
+  .line:target,
+  .remark:target span {
+    background: var(--selection);
+  }
+</style>
