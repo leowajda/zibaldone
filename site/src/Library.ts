@@ -3,11 +3,9 @@ import { Array as Arr, Number as Num, Option, pipe, Record, Schema, String as St
 import { Docs, resolver } from "./Links.ts"
 import { Block, blocks } from "./Listing.ts"
 import type { Source } from "./Source.ts"
-import { sources } from "./Source.ts"
-import { lines } from "./Syntax.ts"
+import { lines, sources } from "./Source.ts"
 
 const Titles = Schema.Struct({ title: Schema.String, chapters: Schema.Record(Schema.String, Schema.String) })
-interface Titles extends Schema.Schema.Type<typeof Titles> {}
 
 const Repository = Schema.Struct({
   sources: Schema.Record(Schema.String, Schema.String),
@@ -19,7 +17,6 @@ const Repository = Schema.Struct({
 interface Repository extends Schema.Schema.Type<typeof Repository> {}
 
 const File = Schema.Struct({ name: Schema.String, source: Schema.String, blocks: Schema.Array(Block) })
-interface File extends Schema.Schema.Type<typeof File> {}
 
 const Page = Schema.Struct({
   params: Schema.Struct({
@@ -35,7 +32,6 @@ const Page = Schema.Struct({
 export interface Page extends Schema.Schema.Type<typeof Page> {}
 
 const Chapter = Schema.Struct({ number: Schema.String, title: Schema.String, pages: Schema.Array(Page) })
-interface Chapter extends Schema.Schema.Type<typeof Chapter> {}
 
 const Book = Schema.Struct({
   params: Schema.Struct({ language: Schema.String, book: Schema.String }),
@@ -85,7 +81,7 @@ const book =
     const { language, book: folder } = Arr.headNonEmpty(files)
     const { chapters, title } = Option.getOrElse(
       Record.get(repository.titles, `${language}/${folder}`),
-      (): Titles => ({ title: folder, chapters: {} })
+      (): typeof Titles.Type => ({ title: folder, chapters: {} })
     )
     const folders = Arr.dedupe(
       Arr.appendAll(

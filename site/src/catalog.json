@@ -1,0 +1,94 @@
+{
+  "titles": {
+    "java/cracking-the-coding-interview": {
+      "title": "Cracking the Coding Interview",
+      "chapters": {
+        "ch_01": "Arrays and Strings",
+        "ch_02": "Linked Lists",
+        "ch_03": "Stacks and Queues",
+        "ch_04": "Trees and Graphs",
+        "ch_05": "Bit Manipulation",
+        "ch_06": "Math and Logic Puzzles",
+        "ch_07": "Object-Oriented Design",
+        "ch_08": "Recursion and Dynamic Programming",
+        "ch_09": "System Design and Scalability",
+        "ch_10": "Sorting and Searching",
+        "ch_11": "Testing",
+        "ch_12": "C and C++",
+        "ch_13": "Java",
+        "ch_14": "Databases",
+        "ch_15": "Threads and Locks",
+        "ch_16": "Moderate",
+        "ch_17": "Hard"
+      }
+    },
+    "java/spring-boot": {
+      "title": "Spring Boot",
+      "chapters": {
+        "ch_01": "Introduction",
+        "ch_02": "Containers for Spring-Managed Beans",
+        "ch_03": "Selected Modules of the Spring Framework",
+        "ch_04": "Selected Proxies",
+        "ch_05": "Connecting to Relational Databases",
+        "ch_06": "Jakarta Persistence with Spring",
+        "ch_07": "Spring Data JPA",
+        "ch_08": "Spring Data for NoSQL Databases",
+        "ch_09": "Spring Web",
+        "ch_10": "Logging and Monitoring",
+        "ch_11": "Build and Deployment",
+        "tutego": "Application Test"
+      }
+    },
+    "scala/cats": {
+      "title": "Cats",
+      "chapters": {
+        "ch_01": "Abstract Math for Fun and Profit",
+        "ch_02": "Data Manipulation",
+        "ch_03": "Type Classes We Can't Live Without",
+        "ch_04": "Bonus: Some Alien Bits",
+        "hierarchy": "The Type Class Hierarchy"
+      }
+    },
+    "scala/cats-effect": {
+      "title": "Cats Effect",
+      "chapters": {
+        "ch_01": "Effects and IO",
+        "ch_02": "Cats Effect Concurrency",
+        "ch_03": "Cats Effect Concurrent Coordination",
+        "hierarchy": "The Type Class Hierarchy",
+        "utils": "Utilities"
+      }
+    }
+  },
+  "docs": {
+    "java.sql": "https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/",
+    "javax.sql": "https://docs.oracle.com/en/java/javase/17/docs/api/java.sql/",
+    "java.awt": "https://docs.oracle.com/en/java/javase/17/docs/api/java.desktop/",
+    "javax.imageio": "https://docs.oracle.com/en/java/javase/17/docs/api/java.desktop/",
+    "java": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/",
+    "jakarta": "https://jakarta.ee/specifications/platform/10/apidocs/",
+    "org.springframework.boot": "https://docs.spring.io/spring-boot/docs/3.0.2/api/",
+    "org.springframework.data.jpa": "https://docs.spring.io/spring-data/jpa/docs/3.0.1/api/",
+    "org.springframework.data": "https://docs.spring.io/spring-data/commons/docs/3.0.1/api/",
+    "org.springframework.retry": "https://docs.spring.io/spring-retry/docs/2.0.x/apidocs/spring.retry/",
+    "org.springframework.security": "https://docs.spring.io/spring-security/site/docs/6.0.1/api/",
+    "org.springframework.shell": "https://docs.spring.io/spring-shell/docs/3.0.0/api/",
+    "org.springframework": "https://docs.spring.io/spring-framework/docs/6.0.4/javadoc-api/",
+    "org.assertj": "https://javadoc.io/static/org.assertj/assertj-core/3.23.1/",
+    "org.junit.jupiter.api": "https://docs.junit.org/5.9.2/api/org.junit.jupiter.api/",
+    "org.mapstruct": "https://mapstruct.org/documentation/1.5/api/",
+    "org.mockito.junit.jupiter": "",
+    "org.mockito": "https://javadoc.io/static/org.mockito/mockito-core/4.8.1/",
+    "org.slf4j": "https://www.slf4j.org/api/",
+    "scala": "https://www.scala-lang.org/api/3.x/",
+    "cats.effect": "https://typelevel.org/cats-effect/api/3.x/",
+    "cats": "https://typelevel.org/cats/api/",
+    "cats.Monoid": "https://typelevel.org/cats/api/cats/kernel/Monoid.html",
+    "cats.Semigroup": "https://typelevel.org/cats/api/cats/kernel/Semigroup.html",
+    "cats.data.Reader": "https://typelevel.org/cats/datatypes/kleisli.html",
+    "cats.data.State": "https://typelevel.org/cats/datatypes/state.html",
+    "cats.data.Writer": "https://typelevel.org/cats/datatypes/writer.html",
+    "scala.io.StdIn": "https://www.scala-lang.org/api/3.x/scala/io/StdIn$.html",
+    "scala.concurrent.ExecutionContext.Implicits.global": "https://www.scala-lang.org/api/3.x/scala/concurrent/ExecutionContext$$Implicits$.html"
+  }
+}

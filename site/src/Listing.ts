@@ -1,6 +1,6 @@
 import { Array as Arr, identity, Option, pipe, Schema, String as Str } from "effect"
 
-import type { Token } from "./Syntax.ts"
+import type { Token } from "./Source.ts"
 
 export const Span = Schema.TaggedUnion({
   Code: { text: Schema.String, color: Schema.String },
