@@ -17,4 +17,4 @@
 - Keep one repository-level `README.md` and one repository-level `LICENSE.md` at the root.
 - Keep module-specific `README.md` files inside each module directory when they describe that module.
 - Write a note as a comment in its source file. A comment at the first column is text of the page, and each other comment stays in its code.
-- Add the title of a new book and of its chapters to `site/src/data/books.json`.
+- Add the title of a new book and of its chapters to `site/src/catalog.json`.
