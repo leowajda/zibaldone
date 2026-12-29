@@ -2,24 +2,27 @@
 import type { Page } from "../site.ts"
 
 interface Props {
-  blocks: Page["files"][number]["blocks"]
+  file: Page["files"][number]
 }
 
-const { blocks } = Astro.props
+const { file } = Astro.props
+const id = (line: number): string => `${file.name}-L${line}`
 ---
 
-{blocks.map((block) =>
+{file.blocks.map((block) =>
   block._tag === "Prose" ? (
-    <p class="prose">{block.text}</p>
+    <p class="prose" id={id(block.line)}>
+      {block.text}
+    </p>
   ) : (
     <div class="card">
       {block.rows.map((row) =>
         row._tag === "Remark" ? (
-          <p class="remark" style={`--indent: ${row.indent}`}>
+          <p class="remark" id={id(row.line)} style={`--indent: ${row.indent}`}>
             <span>{row.text}</span>
           </p>
         ) : (
-          <code class="line" style={`--indent: ${row.indent}`}>
+          <code class="line" id={id(row.line)} style={`--indent: ${row.indent}`}>
             {row.spans.map((span) =>
               span._tag === "Chip" ? (
                 <span class="chip">{span.text}</span>
@@ -42,6 +45,7 @@ const { blocks } = Astro.props
 <style is:global>
   .prose {
     max-width: 42rem;
+    scroll-margin-top: 3rem;
     overflow-wrap: break-word;
     text-wrap: pretty;
     white-space: pre-wrap;
@@ -58,6 +62,8 @@ const { blocks } = Astro.props
   .line,
   .remark {
     --indent: 0;
+
+    scroll-margin-top: 3rem;
   }
 
   .line {
@@ -104,5 +110,11 @@ const { blocks } = Astro.props
   .chip {
     padding: 0.0625rem 0.5rem;
     box-decoration-break: clone;
+  }
+
+  .prose:target,
+  .line:target,
+  .remark:target span {
+    background: var(--selection);
   }
 </style>

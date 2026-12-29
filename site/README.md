@@ -10,6 +10,8 @@ An [Astro](https://astro.build) site for [Bun](https://bun.com), made from the [
 | `bun check`       | Checks the format, the types, the rules, the style sheets, the dead code and the architecture, then runs the tests |
 | `bun run fix`     | Applies the safe fixes of [Oxlint](https://oxc.rs/docs/guide/usage/linter.html), then formats                      |
 
+The address of a line is `<page>#<file>-L<line>`, for example `…/scala/cats-effect/ch_02/cancellation/#cancellation.scala-L57`. In a frame, such as an embed in RemNote, the page shows only its content and starts at this line.
+
 A push to `master` publishes the build to GitHub Pages. `AGENTS.md` describes the model and the rules of the code.
 
 ## To do

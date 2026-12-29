@@ -47,7 +47,7 @@ const { book, chapter, page } = Astro.props
         <h2 id={file.name}>
           <a href={file.source}>{file.name}</a>
         </h2>
-        <Listing blocks={file.blocks} />
+        <Listing file={file} />
       </section>
     ))}
   </article>

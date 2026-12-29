@@ -80,6 +80,7 @@ books.json ─► titles ──────────────────�
 - **Notes:** a comment at the first column is text of the page. An indented comment on its own lines is a remark at its column. A comment in a line of code is a chip. The code between two texts of the page is a card. A comment with no text gives nothing.
 - **Links:** a name that a file imports by name gets a link: to the page of its file, else to its documentation. `docs.json` gives the address of the name, or the address of its longest package. A file in the same folder needs no import when its name starts with a capital letter. An import of a full package or of a group gives no link.
 - **Titles:** `books.json` gives the title of a book and of a chapter. A chapter there shows also with no page. The title of a page is its name in words: `linkedList` gives "Linked List".
+- **Address:** a text of the page, a remark and a line of code have the id `<file>-L<line>`, with the number of their first line in the source file. `:target` marks the element of the address.
 - **Frame:** in a frame, such as in RemNote, the `html` element has `data-frame`. The page shows only its content, and a link opens in a new tab.
 - The model files do not import Astro. `src/site.ts` holds each string of the site: its name, its description and the address of the repository.
 

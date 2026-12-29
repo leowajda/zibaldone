@@ -10,19 +10,24 @@ export const Span = Schema.TaggedUnion({
 export type Span = typeof Span.Type
 
 export const Row = Schema.TaggedUnion({
-  Line: { indent: Schema.Int, spans: Schema.Array(Span) },
-  Remark: { indent: Schema.Int, text: Schema.String }
+  Line: { line: Schema.Int, indent: Schema.Int, spans: Schema.Array(Span) },
+  Remark: { line: Schema.Int, indent: Schema.Int, text: Schema.String }
 })
 export type Row = typeof Row.Type
 
 export const Block = Schema.TaggedUnion({
-  Prose: { text: Schema.String },
+  Prose: { line: Schema.Int, text: Schema.String },
   Card: { rows: Schema.Array(Row) }
 })
 export type Block = typeof Block.Type
 
 type Tokens = ReadonlyArray<Token>
 type Resolve = (name: string) => Option.Option<string>
+
+interface Numbered {
+  readonly line: number
+  readonly tokens: Tokens
+}
 
 const gutter = /^\*+ ?/u
 
@@ -97,11 +102,12 @@ const spans =
 
 const row =
   (link: Resolve) =>
-  (lines: Arr.NonEmptyReadonlyArray<Tokens>): Row => {
-    const first = Arr.headNonEmpty(lines)
-    return isRemark(first)
-      ? { _tag: "Remark", indent: indent(first), text: Str.trim(Arr.join(Arr.map(lines, note), "\n")) }
-      : { _tag: "Line", indent: indent(first), spans: spans(link)(first) }
+  (lines: Arr.NonEmptyReadonlyArray<Numbered>): Row => {
+    const { line, tokens } = Arr.headNonEmpty(lines)
+    const notes = Arr.map(lines, (item) => note(item.tokens))
+    return isRemark(tokens)
+      ? { _tag: "Remark", line, indent: indent(tokens), text: Str.trim(Arr.join(notes, "\n")) }
+      : { _tag: "Line", line, indent: indent(tokens), spans: spans(link)(tokens) }
   }
 
 const card = (rows: ReadonlyArray<Row>): ReadonlyArray<Block> =>
@@ -116,12 +122,17 @@ const card = (rows: ReadonlyArray<Row>): ReadonlyArray<Block> =>
 
 const block = (rows: Arr.NonEmptyReadonlyArray<Row>): ReadonlyArray<Block> =>
   isProse(Arr.headNonEmpty(rows))
-    ? Arr.map(Arr.filter(rows, Row.isAnyOf(["Remark"])), (remark): Block => ({ _tag: "Prose", text: remark.text }))
+    ? Arr.map(Arr.filter(rows, Row.isAnyOf(["Remark"])), (remark): Block => ({
+        _tag: "Prose",
+        line: remark.line,
+        text: remark.text
+      }))
     : card(rows)
 
 export const blocks = (lines: ReadonlyArray<Tokens>, link: Resolve): ReadonlyArray<Block> =>
   pipe(
-    runs(lines, (first, second) => isRemark(first) && isRemark(second)),
+    Arr.map(lines, (tokens, index): Numbered => ({ line: index + 1, tokens })),
+    (numbered) => runs(numbered, (first, second) => isRemark(first.tokens) && isRemark(second.tokens)),
     Arr.map(row(link)),
     Arr.filter(hasText),
     (rows) => runs(rows, (first, second) => isProse(first) === isProse(second)),

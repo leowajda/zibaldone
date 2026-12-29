@@ -42,6 +42,15 @@ const isMerged = (line: ReadonlyArray<Span>): boolean =>
     ([first, second]) => !(first._tag === "Code" && second._tag === "Code" && first.color === second.color)
   )
 
+const numbers = (code: string): ReadonlyArray<number> =>
+  Arr.flatMap(
+    blocks(lines(code, "java"), none),
+    Block.match({
+      Prose: ({ line }): ReadonlyArray<number> => [line],
+      Card: (card) => Arr.map(card.rows, (item) => item.line)
+    })
+  )
+
 const squeezed = (texts: ReadonlyArray<string>): string => Str.replaceAll(/\s/gu, "")(Arr.join(texts, ""))
 
 const isBlank = Row.match({
@@ -69,6 +78,12 @@ it.effect("a block comment loses its markers and its gutter, and keeps the inden
       "a\n\n  - b",
       ["0 class A {", "4 # c", "0 }"]
     ])
+  })
+)
+
+it.effect("a text of the page and a row have the number of their first line in the file", () =>
+  Effect.sync(() => {
+    expect(numbers("// a\n// b\n\nclass A {\n    // c\n    // d\n    int e;\n}")).toEqual([1, 4, 5, 7, 8])
   })
 )
 

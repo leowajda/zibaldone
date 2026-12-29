@@ -119,7 +119,7 @@ it.effect("a file has the address of its source, and its listing has the text an
       "https://git.example/blob/main/java/first/src/ch_01/Node.java",
       "https://git.example/blob/main/java/first/src/ch_01/Tree.java"
     ])
-    expect(Arr.filter(tree, Block.isAnyOf(["Prose"]))).toEqual([{ _tag: "Prose", text: "A tree has nodes." }])
+    expect(Arr.filter(tree, Block.isAnyOf(["Prose"]))).toEqual([{ _tag: "Prose", line: 3, text: "A tree has nodes." }])
     expect(links(tree)).toEqual([
       "List https://docs.example/java/java/util/List.html",
       "List https://docs.example/java/java/util/List.html",
