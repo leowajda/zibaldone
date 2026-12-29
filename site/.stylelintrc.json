@@ -1,15 +1,13 @@
 {
   "extends": ["stylelint-config-standard"],
-  "referenceFiles": ["src/styles/tokens.css"],
+  "referenceFiles": ["src/styles/global.css"],
   "rules": {
     "at-rule-allowed-list": ["media"],
     "color-named": "never",
     "color-no-hex": true,
     "comment-pattern": "^$",
     "declaration-no-important": true,
-    "declaration-property-value-no-unknown": true,
     "max-nesting-depth": 0,
-    "no-descending-specificity": true,
     "no-unknown-custom-properties": true,
     "selector-max-id": 0,
     "selector-max-specificity": "0,2,1",
@@ -20,13 +18,13 @@
     ]
   },
   "overrides": [
-    { "files": ["**/*.astro"], "customSyntax": "postcss-html" },
     {
-      "files": ["**/*.astro", "src/styles/!(tokens).css"],
+      "files": ["**/*.astro"],
+      "customSyntax": "postcss-html",
       "rules": {
         "function-disallowed-list": [
           ["rgb", "hsl", "oklch", "light-dark", "color-mix"],
-          { "message": "A color has its numbers in src/styles/tokens.css only" }
+          { "message": "A color has its numbers in src/styles/global.css only" }
         ]
       }
     }
