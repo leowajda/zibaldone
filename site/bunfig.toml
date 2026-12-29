@@ -5,8 +5,8 @@ exact = true
 linker = "isolated"
 # A package that is absent is an error. Bun does not download it at run time.
 auto = "disable"
-# Bun installs only a version that is at least seven days old, as the cooldown of Dependabot does.
-# A project from the template has no Dependabot, so this file keeps the delay.
+# Bun installs only a version that is at least seven days old, as the cooldown in .github/dependabot.yml does.
+# This file keeps the delay for an update without Dependabot.
 # The value is in seconds: a Bun before 1.4.4, such as the one in Dependabot, stops at "7d".
 minimumReleaseAge = 604800
 
