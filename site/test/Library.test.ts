@@ -23,7 +23,7 @@ const Places = Schema.Array(Place)
 const settings = {
   titles: { "java/first": { title: "The First Book", chapters: { ch_01: "Trees", ch_02: "Lists" } } },
   docs: { java: "https://docs.example/java/" },
-  base: "/site",
+  base: "/site/",
   origin: "https://git.example/blob/main"
 }
 

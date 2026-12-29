@@ -50,7 +50,7 @@ type Sources = Arr.NonEmptyReadonlyArray<Source>
 
 const humps = /(?<=[a-z\d])(?=[A-Z])/gu
 
-const url = (...names: ReadonlyArray<string>): string => `${Arr.join(names, "/")}/`
+const url = (base: string, ...names: ReadonlyArray<string>): string => `${base}${Arr.join(names, "/")}/`
 
 const address = ({ base }: Repository, { book, chapter, language, page }: Source): string =>
   url(base, language, book, chapter, page)
